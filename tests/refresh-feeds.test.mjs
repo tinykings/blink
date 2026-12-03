@@ -69,6 +69,6 @@ test('failed feed refresh reports the workflow conclusion', async () => {
 
 test('feed refresh requires a connected GitHub token', async () => {
     const app = setup({ token: null });
-    await assert.rejects(app.refresh(), /Connect GitHub/);
+    await assert.rejects(app.refresh(), /Save a GitHub token/);
     assert.equal(app.calls.length, 0);
 });

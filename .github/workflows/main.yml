@@ -46,10 +46,7 @@ jobs:
           }
 
       - name: Prepare site
-        env:
-          GIST_AUTH_URL: ${{ vars.GIST_AUTH_URL }}
         run: |
-          test -n "$GIST_AUTH_URL" || { echo "GIST_AUTH_URL repository variable is required"; exit 1; }
           mkdir -p _site
           cp index.html _site/
           cp -r css js images _site/
@@ -61,7 +58,6 @@ jobs:
 
           config = Path('_site/js/config.js')
           content = config.read_text()
-          content = content.replace('__GIST_AUTH_URL__', os.environ['GIST_AUTH_URL'])
           content = content.replace('__FEED_REPOSITORY__', os.environ['GITHUB_REPOSITORY'])
           config.write_text(content)
           PY

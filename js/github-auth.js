@@ -1,10 +1,8 @@
-import { GIST_AUTH_URL, FEED_REPOSITORY, LOCAL_DEV } from './config.js';
+import { FEED_REPOSITORY, LOCAL_DEV } from './config.js';
 
 const OAUTH_APP = 'blink';
 const GIST_FILENAME = 'blink-data.json';
-const GIST_DESCRIPTION = 'Blink Sync Data';
 const API_BASE = 'https://api.github.com';
-const OAUTH_TIMEOUT_MS = 5 * 60 * 1000;
 const TOKEN_KEY = `${OAUTH_APP}:github-token`;
 const GIST_KEY = `${OAUTH_APP}:gist-id`;
 const LOGIN_KEY = `${OAUTH_APP}:github-login`;
@@ -12,14 +10,6 @@ const DEFAULT_FEED_REPOSITORY = 'tinykings/blink';
 const FEED_WORKFLOW = 'main.yml';
 const WORKFLOW_TIMEOUT_MS = 10 * 60 * 1000;
 const WORKFLOW_POLL_MS = 3000;
-
-function workerUrl() {
-    if (!GIST_AUTH_URL || GIST_AUTH_URL === '__GIST_AUTH_URL__') {
-        throw new Error('GitHub connection is not configured. For local development, copy js/config.local.example.js to js/config.local.js and set GIST_AUTH_URL.');
-    }
-    const url = new URL(GIST_AUTH_URL);
-    return url;
-}
 
 function githubHeaders(token) {
     return {
@@ -49,93 +39,34 @@ async function githubRequest(path, token, options = {}) {
     return response.json();
 }
 
-async function findOrCreateGist(token) {
-    for (let page = 1; page <= 10; page += 1) {
-        const gists = await githubRequest(`/gists?per_page=100&page=${page}`, token);
-        const match = gists.find(gist => gist.files && gist.files[GIST_FILENAME]);
-        if (match) return match.id;
-        if (gists.length < 100) break;
+/**
+ * Validate credentials, then persist gist ID and token in localStorage.
+ * @param {string} gistId
+ * @param {string} token
+ */
+export async function saveGitHubCredentials(gistId, token) {
+    const trimmedGistId = gistId.trim();
+    const trimmedToken = token.trim();
+    if (!trimmedGistId || !trimmedToken) {
+        throw new Error('Gist ID and GitHub token are required.');
     }
 
-    const gist = await githubRequest('/gists', token, {
-        method: 'POST',
-        body: JSON.stringify({
-            description: GIST_DESCRIPTION,
-            public: false,
-            files: {
-                [GIST_FILENAME]: { content: JSON.stringify({ items: [] }, null, 2) }
-            }
-        })
-    });
-    return gist.id;
-}
-
-function waitForOAuthMessage(popup, expectedOrigin) {
-    return new Promise((resolve, reject) => {
-        let settled = false;
-        const finish = (callback, value) => {
-            if (settled) return;
-            settled = true;
-            window.removeEventListener('message', onMessage);
-            clearInterval(closedCheck);
-            clearTimeout(timeout);
-            callback(value);
-        };
-        const onMessage = event => {
-            if (event.origin !== expectedOrigin || event.source !== popup) return;
-            if (!event.data || event.data.type !== 'gist-oauth:complete') return;
-            if (event.data.error) finish(reject, new Error(event.data.error));
-            else if (event.data.code) finish(resolve, event.data.code);
-            else finish(reject, new Error('OAuth response did not include a code'));
-        };
-        window.addEventListener('message', onMessage);
-        const closedCheck = setInterval(() => {
-            if (popup.closed) finish(reject, new Error('GitHub connection was cancelled'));
-        }, 500);
-        const timeout = setTimeout(() => {
-            try { popup.close(); } catch { /* Popup may already be closed. */ }
-            finish(reject, new Error('GitHub connection timed out'));
-        }, OAUTH_TIMEOUT_MS);
-    });
-}
-
-function workerEndpoint(baseUrl, path) {
-    return new URL(`${baseUrl.href.replace(/\/+$/, '')}${path}`);
-}
-
-async function redeemCode(baseUrl, code) {
-    const redeemUrl = workerEndpoint(baseUrl, '/auth/redeem');
-    const response = await fetch(redeemUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.token) {
-        throw new Error(data.error || `OAuth redeem failed: ${response.status}`);
+    const gist = await githubRequest(`/gists/${trimmedGistId}`, trimmedToken);
+    if (!gist.files?.[GIST_FILENAME]) {
+        throw new Error(`Gist must include a file named ${GIST_FILENAME}.`);
     }
-    return data;
-}
 
-export async function connectGitHub() {
-    const baseUrl = workerUrl();
-    const startUrl = workerEndpoint(baseUrl, '/auth/github/start');
-    startUrl.searchParams.set('app', OAUTH_APP);
-    startUrl.searchParams.set('origin', window.location.origin);
+    let login = '';
+    try {
+        const user = await githubRequest('/user', trimmedToken);
+        login = user.login || '';
+    } catch { /* Login is optional for sync. */ }
 
-    const popup = window.open(startUrl, 'gist-github-oauth', 'popup,width=600,height=720');
-    if (!popup) throw new Error('Popup blocked. Allow popups and try again.');
-
-    const code = await waitForOAuthMessage(popup, baseUrl.origin);
-    try { popup.close(); } catch { /* Popup may already be closed. */ }
-    const { token, login } = await redeemCode(baseUrl, code);
-    const gistId = await findOrCreateGist(token);
-
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(GIST_KEY, gistId);
+    localStorage.setItem(TOKEN_KEY, trimmedToken);
+    localStorage.setItem(GIST_KEY, trimmedGistId);
     if (login) localStorage.setItem(LOGIN_KEY, login);
     else localStorage.removeItem(LOGIN_KEY);
-    return { login, gistId };
+    return { login, gistId: trimmedGistId };
 }
 
 export function disconnectGitHub() {
@@ -190,7 +121,7 @@ async function actionsRequest(path, token, options = {}) {
             if (body.message) message = body.message;
         } catch { /* Keep status message. */ }
         if (response.status === 401 || response.status === 403 || response.status === 404) {
-            message = 'GitHub connection lacks Actions access. Update OAuth permissions, then reconnect.';
+            message = 'GitHub token lacks Actions access for this repository. Use a token with repo scope.';
         }
         throw new Error(message);
     }
@@ -209,7 +140,7 @@ export async function refreshFeeds(onProgress = () => {}) {
         return null;
     }
     const { token } = getGitHubConfig();
-    if (!token) throw new Error('Connect GitHub before refreshing feeds.');
+    if (!token) throw new Error('Save a GitHub token before refreshing feeds.');
 
     const dispatchedAt = Date.now();
     onProgress('Starting feed refresh...');

@@ -77,7 +77,7 @@ async function fetchRemote() {
         if (rawUrl.protocol !== 'https:' || rawUrl.hostname !== 'gist.githubusercontent.com') {
             throw new Error('Invalid Gist download URL');
         }
-        // Secret Gists have public raw URLs. Do not send the OAuth token here.
+        // Secret Gists have public raw URLs. Do not send the GitHub token here.
         const raw = await fetch(rawUrl.href, { cache: 'no-store', credentials: 'omit' });
         if (!raw.ok) throw new Error(`Gist download failed: ${raw.status}`);
         content = await raw.text();

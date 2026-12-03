@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'blink-v31';
+const CACHE_VERSION = 'blink-v32';
 const PRECACHE_ASSETS = [
   './',
   'css/style.css',

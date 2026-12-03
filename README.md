@@ -28,14 +28,13 @@ Blink is a client-side RSS reader that runs entirely in the browser. Fork it, ad
 1. **Fork** this repository.
 2. Edit `feeds.txt` to add initial RSS feeds and YouTube channels (see [Configuration](#configuration) below).
 3. Go to **Settings → Pages** in your fork and set the source to **GitHub Actions**.
-4. Add repository variable `GIST_AUTH_URL` with shared OAuth Worker URL.
-5. Wait for the hourly workflow, or run it once by pushing a commit, to fetch feeds and deploy the site.
+4. Wait for the hourly workflow, or run it once by pushing a commit, to fetch feeds and deploy the site.
 
 Your reader will be live at `https://<your-username>.github.io/blink/`.
 
 ## Setup
 
-On first visit, select **Connect GitHub** and authorize Gist access. Blink finds your app Gist or creates private Gist automatically.
+On first visit, create a **private** GitHub Gist with a file named `blink-data.json` (for example `{"items":[]}`), then paste the Gist ID and a [personal access token](https://github.com/settings/tokens) with **gist** scope into the setup form. Blink stores them in this browser’s local storage only.
 
 Blink loads read state and stars from `blink-data.json` on startup and merges changes after network reconnect. Every save fetches and merges remote state first. Read and star changes have separate timestamps so starring does not mark an item read.
 
@@ -83,7 +82,7 @@ Backlog capture starts when this version loads successfully. It cannot recover e
 
 ## Local Development
 
-Local development bypasses GitHub OAuth and Gist sync. Read state stays in browser storage. Edit local `feeds.txt` directly to change subscriptions.
+Local development bypasses Gist sync. Read state stays in browser storage. Edit local `feeds.txt` directly to change subscriptions.
 
 ```bash
 git clone https://github.com/<your-username>/blink.git
@@ -95,7 +94,7 @@ python scripts/dev_server.py    # http://127.0.0.1:8000
 
 Run `python scripts/fetch_feeds.py` again after editing `feeds.txt` or whenever you need fresh local feed data.
 
-`js/config.local.js` is not needed. Localhost always uses local development mode; deployed Pages builds inject GitHub configuration during deployment.
+`js/config.local.js` is not needed. Localhost always uses local development mode; deployed Pages builds only inject the repository name into `js/config.js` for the footer link.
 
 ## How It Works
 

@@ -32,7 +32,9 @@ for (const file of ['index.html', 'index.template.html']) {
         assert.match(html, /<a id="repo-link"[^>]*class="btn floating-btn github-btn"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
         assert.equal((html.match(/id="repo-link"/g) || []).length, 1);
         assert.doesNotMatch(html, /id="(?:settings-link|settings-modal|feeds-modal|manage-feeds-btn|disable-shorts-toggle)"/);
-        assert.match(html, /id="setup-connect-github-btn"/);
+        assert.match(html, /id="setup-gist-id"/);
+        assert.match(html, /id="setup-github-token"/);
+        assert.match(html, /id="setup-save-btn"/);
         assert.match(html, /id="mark-read-btn"/);
     });
 }

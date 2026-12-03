@@ -57,9 +57,13 @@
         <div class="setup-content">
             <img src="images/icon-192.png" alt="Blink" class="setup-icon">
             <h2>Blink</h2>
-            <p class="setup-desc">Connect GitHub to sync starred items across devices.</p>
+            <p class="setup-desc">Enter a private Gist ID and GitHub token to sync starred items across devices.</p>
+            <div class="setup-fields">
+                <input id="setup-gist-id" type="text" name="gist-id" autocomplete="off" spellcheck="false" placeholder="Gist ID" aria-label="Gist ID" required>
+                <input id="setup-github-token" type="password" name="github-token" autocomplete="off" spellcheck="false" placeholder="GitHub personal access token" aria-label="GitHub token" required>
+            </div>
             <div id="setup-status" class="status"></div>
-            <button id="setup-connect-github-btn" class="btn setup-btn">Connect GitHub</button>
+            <button id="setup-save-btn" type="button" class="btn setup-btn">Save</button>
         </div>
     </div>
 

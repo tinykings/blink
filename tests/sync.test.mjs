@@ -142,7 +142,7 @@ test('backlog merges across devices without duplicate IDs or older snapshot repl
     assert.equal(items.find(item => item.id === 'shared').feed_item.published, now);
 });
 
-test('large truncated Gist downloads raw content without sending OAuth token', async () => {
+test('large truncated Gist downloads raw content without sending GitHub token', async () => {
     const app = setup({ items: [] });
     const requests = [];
     app.context.fetch = async (url, options) => {

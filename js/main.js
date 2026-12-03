@@ -3,11 +3,11 @@ import { getStarredItems } from './storage.js';
 import { markFeedItemsRead, mergeFeedItems, rememberFeedItems, shouldShowInFeed } from './feed-state.js';
 import { gistSync, upload } from './sync.js';
 import {
-    connectGitHub,
     getFeedRepository,
     getGitHubConfig,
     isLocalDevelopment,
-    refreshFeeds
+    refreshFeeds,
+    saveGitHubCredentials
 } from './github-auth.js';
 
 let meta = { items: [] };
@@ -126,7 +126,9 @@ document.addEventListener('keydown', trapKeydown);
 
 document.addEventListener('DOMContentLoaded', () => {
     const setupStatusEl = $('setup-status');
-    const setupConnectBtn = $('setup-connect-github-btn');
+    const setupGistInput = $('setup-gist-id');
+    const setupTokenInput = $('setup-github-token');
+    const setupSaveBtn = $('setup-save-btn');
     const feedEl = $('feed');
     const markReadBtn = $('mark-read-btn');
     const feedSyncStatus = $('feed-sync-status');
@@ -225,12 +227,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function doConnect() {
         const targetStatus = setupStatusEl;
-        const buttons = [setupConnectBtn].filter(Boolean);
+        const buttons = [setupSaveBtn].filter(Boolean);
+        const fields = [setupGistInput, setupTokenInput].filter(Boolean);
         buttons.forEach(button => { button.disabled = true; });
-        setStatus('Waiting for GitHub...', 'info', targetStatus);
+        fields.forEach(field => { field.disabled = true; });
+        setStatus('Checking credentials...', 'info', targetStatus);
         try {
-            const { login } = await connectGitHub();
-            setStatus(`Connected${login ? ` as @${login}` : ''}. Syncing...`, 'success', targetStatus);
+            const gistId = setupGistInput?.value ?? '';
+            const token = setupTokenInput?.value ?? '';
+            const { login } = await saveGitHubCredentials(gistId, token);
+            setStatus(`Saved${login ? ` for @${login}` : ''}. Syncing...`, 'success', targetStatus);
             if (loadingEl) loadingEl.style.display = 'block';
             if (!await gistSync.pull()) throw new Error('Could not read sync Gist');
             syncReady = true;
@@ -241,14 +247,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (markReadBtn) markReadBtn.disabled = false;
             renderAll();
         } catch (error) {
-            setStatus(error.message || 'GitHub connection failed', 'error', targetStatus);
+            setStatus(error.message || 'Could not save credentials', 'error', targetStatus);
         } finally {
             if (loadingEl) loadingEl.style.display = 'none';
             buttons.forEach(button => { button.disabled = false; });
+            fields.forEach(field => { field.disabled = false; });
         }
     }
 
-    setupConnectBtn?.addEventListener('click', doConnect);
+    setupSaveBtn?.addEventListener('click', doConnect);
+    setupForm?.addEventListener('submit', event => {
+        event.preventDefault();
+        doConnect();
+    });
 
     if (repoLink) repoLink.href = `https://github.com/${getFeedRepository()}`;
     keyboardHelp?.addEventListener('click', e => { if (e.target === keyboardHelp) closeModal(keyboardHelp); });
