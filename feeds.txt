@@ -2,26 +2,41 @@
 include_youtube_shorts=false
 
 #rss
-
-# Reddit Sysadmin
-https://www.reddit.com/r/sysadmin/top.rss?t=week
-# Reddit Technology
-https://www.reddit.com/r/technology/top.rss?t=week
-# Reddit New Shows
-https://www.reddit.com/r/television/search.rss?q=flair_name%3A%22Premiere%22&restrict_sr=1&t=week
-# Reddit ChatGPT
-https://www.reddit.com/r/chatgpt/top.rss?t=week
+https://raw.githubusercontent.com/tinykings/RedditJson/refs/heads/main/feed.json
 https://pitchfork.com/feed/reviews/best/albums/rss
 https://www.bleepingcomputer.com/feed/
-https://www.thelazyadministrator.com/feed/
-# Study Hacks
-https://feeds.feedburner.com/StudyHacks
 https://krebsonsecurity.com/feed/
-https://hnrss.org/newest?points=150
-# Reddit Apple
-https://www.reddit.com/r/apple/top.rss?t=week
+https://hnrss.org/newest?points=250
 
 #youtube
+# AI Engineer
+https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA
+# AI LABS
+https://www.youtube.com/feeds/videos.xml?channel_id=UCelfWQr9sXVMTvBzviPGlFw
+# iJustine
+https://www.youtube.com/feeds/videos.xml?channel_id=UCey_c7U86mJGz1VJWH5CYPA
+# Joshua Chang
+https://www.youtube.com/feeds/videos.xml?channel_id=UCklLqgV4VVXZyM3lXITC-Fw
+# kaye.creatives
+https://www.youtube.com/feeds/videos.xml?channel_id=UCDHy_qf3CJ8azlfbJKEGIHw
+# Kyle Erickson
+https://www.youtube.com/feeds/videos.xml?channel_id=UCnn3N0i3TVGbQ9bMb4ln2OQ
+# MacRumors
+https://www.youtube.com/feeds/videos.xml?channel_id=UCaFGDBmGK_jw66u3av2Ysjw
+# MacStories
+https://www.youtube.com/feeds/videos.xml?channel_id=UCYwEmRci4vGt2w1UMcyUHhw
+# Saturday Night Live
+https://www.youtube.com/feeds/videos.xml?channel_id=UCqFzWxSCi39LnW1JKFR3efg
+# Stephen Robles
+https://www.youtube.com/feeds/videos.xml?channel_id=UCpCrcUPVtIvXLDnHnexu-WQ
+# Syntax
+https://www.youtube.com/feeds/videos.xml?channel_id=UCyU5wkjgQYGRB0hIHMwm2Sg
+# Thinking different.
+https://www.youtube.com/feeds/videos.xml?channel_id=UCqppg7votukolx20yh3H9kQ
+# ViniiTube
+https://www.youtube.com/feeds/videos.xml?channel_id=UCd21m0AHf4Vx88Znty7v4Cw
+# WVFRM Podcast
+https://www.youtube.com/feeds/videos.xml?channel_id=UCEcrRXW3oEYfUctetZTAWLw
 # 9to5Mac
 https://www.youtube.com/feeds/videos.xml?channel_id=UChjRM_qQAaOAiLNbOGbYcRA
 # Apple
