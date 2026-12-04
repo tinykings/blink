@@ -9,7 +9,8 @@ https://krebsonsecurity.com/feed/
 https://hnrss.org/newest?points=250
 
 #youtube
-https://www.youtube.com/@Grok
+# Grok
+https://www.youtube.com/feeds/videos.xml?channel_id=UCxgo0OMZU9SiaYpJsuZKWkQ
 # AI Engineer
 https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA
 # AI LABS
