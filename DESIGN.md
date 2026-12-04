@@ -128,10 +128,9 @@ Blink is a single-page RSS reader built for keyboard-first power users who want 
 
 ### Feed Refresh and Read State
 - GitHub Actions fetches feeds and deploys site every hour
-- Bottom-bar checkmark marks every current unstarred item read and saves state
-- With nothing unread, the checkmark dispatches the feed workflow, reports status, and reloads after completion
-- Marked items disappear immediately; starred items remain visible
-- Newly published or updated items appear after the next scheduled deployment or manual refresh
+- The footer checkmark marks every current unstarred item read, saves pending changes, and reloads the page
+- Starred items remain visible after the reload
+- Newly published or updated items appear after the next feed deployment
 
 ## Theme System
 

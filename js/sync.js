@@ -366,6 +366,7 @@ export const gistSync = {
     setLocal,
     getMeta,
     syncOnStartup,
+    hasPendingChanges: () => pendingPush,
     pushSoon,
     pull
 };

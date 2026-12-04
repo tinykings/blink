@@ -6,7 +6,6 @@ import {
     getFeedRepository,
     getGitHubConfig,
     isLocalDevelopment,
-    refreshFeeds,
     saveGitHubCredentials
 } from './github-auth.js';
 
@@ -623,14 +622,12 @@ document.addEventListener('DOMContentLoaded', () => {
         markReadBtn.disabled = true;
         document.body.setAttribute('aria-busy', 'true');
         try {
-            setFeedSyncStatus('Marking current items read...');
             const currentMeta = gistSync.getLocal();
             const changed = markFeedItemsRead(currentMeta, feedData);
             gistSync.setLocal(currentMeta);
-            if (changed) {
+            if (changed || gistSync.hasPendingChanges()) {
+                setFeedSyncStatus('Saving read state...');
                 await upload();
-            } else {
-                await refreshFeeds(message => setFeedSyncStatus(message));
             }
             window.location.reload();
             return true;
