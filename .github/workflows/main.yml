@@ -8,7 +8,7 @@ on:
       - feeds.txt
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7 * * * *'
 
 permissions: {}
 

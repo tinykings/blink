@@ -100,4 +100,4 @@ Run `python scripts/fetch_feeds.py` again after editing `feeds.txt` or whenever 
 
 `scripts/fetch_feeds.py` reads `feeds.txt`, fetches all feeds in parallel, and embeds the results as JSON in `index.html`. The browser-side JavaScript reads this data and renders the UI. There is no backend — everything runs at build time via GitHub Actions and then client-side in the browser.
 
-The GitHub Actions workflow (`.github/workflows/main.yml`) runs hourly at 17 minutes past the hour, generates updated `index.html`, and deploys it to Pages. It also runs after relevant pushes.
+The GitHub Actions workflow (`.github/workflows/main.yml`) runs hourly at 7 minutes past the hour UTC, generates updated `index.html`, and deploys it to Pages. It also runs after relevant pushes.
