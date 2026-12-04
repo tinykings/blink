@@ -7,7 +7,8 @@ on:
     paths-ignore:
       - feeds.txt
   workflow_dispatch:
-  # Feed refresh is on demand; there is no scheduled trigger.
+  schedule:
+    - cron: '17 * * * *'
 
 permissions: {}
 
