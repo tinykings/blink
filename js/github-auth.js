@@ -33,6 +33,7 @@ async function githubRequest(path, token, options = {}) {
         } catch { /* Keep status message. */ }
         throw new Error(message);
     }
+    if (response.status === 204) return;
     return response.json();
 }
 
@@ -96,6 +97,15 @@ export function isLocalDevelopment() {
 
 export function getFeedRepository() {
     return feedRepository();
+}
+
+export async function dispatchFeedRefresh() {
+    const { token } = getGitHubConfig();
+    if (!token) throw new Error('Connect a GitHub token to refresh feeds.');
+    await githubRequest(`/repos/${getFeedRepository()}/actions/workflows/main.yml/dispatches`, token, {
+        method: 'POST',
+        body: JSON.stringify({ ref: 'main' })
+    });
 }
 
 export { GIST_FILENAME };

@@ -3,6 +3,7 @@ import { getStarredItems } from './storage.js';
 import { markFeedItemsRead, mergeFeedItems, rememberFeedItems, shouldShowInFeed } from './feed-state.js';
 import { gistSync, upload } from './sync.js';
 import {
+    dispatchFeedRefresh,
     getFeedRepository,
     getGitHubConfig,
     isLocalDevelopment,
@@ -261,6 +262,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (repoLink) repoLink.href = `https://github.com/${getFeedRepository()}`;
+    let requestingFeedRefresh = false;
+    repoLink?.addEventListener('click', async () => {
+        if (requestingFeedRefresh) return;
+        requestingFeedRefresh = true;
+        setFeedSyncStatus('Requesting feed refresh...');
+        try {
+            await dispatchFeedRefresh();
+            showFeedSyncMessage('Feed refresh queued.', 'success', 5000);
+        } catch (error) {
+            showFeedSyncMessage(`Could not queue feed refresh. ${error.message}`, 'error', 8000);
+        } finally {
+            requestingFeedRefresh = false;
+        }
+    });
     keyboardHelp?.addEventListener('click', e => { if (e.target === keyboardHelp) closeModal(keyboardHelp); });
 
     function getMeta(id) {

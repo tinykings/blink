@@ -44,7 +44,7 @@ Blink shows unread and starred items only. Opening a link or playing a video doe
 
 ### feeds.txt
 
-Manage subscriptions by editing `feeds.txt` directly on GitHub; the next hourly workflow applies changes. The GitHub button in the left footer opens the project repository (automatically pointing to your fork when deployed with GitHub Actions). There are no in-app settings. Use the footer checkmark to mark current unstarred items read and reload the page. Add RSS feeds under `#rss` and YouTube channels under `#youtube`. Comments starting with `#` (other than the section headers) are used as channel labels.
+Manage subscriptions by editing `feeds.txt` directly on GitHub. The GitHub button in the left footer opens the deployed repository in a new tab and queues a feed refresh. To queue it, a classic GitHub token needs the `repo` scope in addition to the `gist` scope used for sync. Reload Blink after the workflow finishes to see the updated feeds. Use the footer checkmark to mark current unstarred items read and reload the page. Add RSS feeds under `#rss` and YouTube channels under `#youtube`. Comments starting with `#` (other than the section headers) are used as channel labels.
 
 ```
 #rss
